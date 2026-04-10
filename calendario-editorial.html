@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calendário Editorial — Loja de Maquiagens</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rose: #E8567A;
+    --rose-light: #F5A0B5;
+    --rose-pale: #FDE8EE;
+    --nude: #C8956C;
+    --nude-light: #F2D5C0;
+    --plum: #6B2D5E;
+    --plum-light: #C57BB8;
+    --cream: #FDF6EF;
+    --ink: #1A1018;
+    --mid: #7A6070;
+    --white: #FFFFFF;
+    --gold: #D4A853;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--plum);
+    padding: 48px 40px 36px;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    right: -60px; top: -60px;
+    width: 320px; height: 320px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(229,86,122,.35) 0%, transparent 70%);
+  }
+  header::after {
+    content: '';
+    position: absolute;
+    left: 30%; bottom: -80px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(212,168,83,.2) 0%, transparent 70%);
+  }
+  .header-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--rose-light);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 5vw, 52px);
+    font-weight: 900;
+    color: var(--white);
+    line-height: 1.1;
+  }
+  header h1 span {
+    color: var(--rose-light);
+  }
+  .header-sub {
+    margin-top: 10px;
+    font-size: 14px;
+    color: rgba(255,255,255,.6);
+    font-weight: 300;
+  }
+
+  /* ── LEGEND ── */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 24px 40px;
+    background: var(--white);
+    border-bottom: 1px solid #EEE5F0;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--mid);
+  }
+  .dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* ── STATS BAR ── */
+  .stats {
+    display: flex;
+    gap: 0;
+    background: var(--plum);
+  }
+  .stat {
+    flex: 1;
+    padding: 18px 24px;
+    border-right: 1px solid rgba(255,255,255,.1);
+    text-align: center;
+  }
+  .stat:last-child { border-right: none; }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--rose-light);
+  }
+  .stat-label {
+    font-size: 11px;
+    color: rgba(255,255,255,.55);
+    margin-top: 2px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* ── MAIN GRID ── */
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 24px 60px;
+  }
+
+  .week-block {
+    margin-bottom: 44px;
+  }
+  .week-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--nude);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    padding-left: 2px;
+  }
+  .posts-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+  }
+
+  /* ── POST CARD ── */
+  .card {
+    background: var(--white);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(107,45,94,.07);
+    transition: transform .2s, box-shadow .2s;
+    cursor: default;
+    position: relative;
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 32px rgba(107,45,94,.14);
+  }
+
+  .card-accent {
+    height: 5px;
+  }
+  .accent-venda    { background: linear-gradient(90deg, var(--rose), #F5739A); }
+  .accent-engaj    { background: linear-gradient(90deg, var(--plum-light), var(--plum)); }
+  .accent-date     { background: linear-gradient(90deg, var(--gold), #E8A43A); }
+  .accent-educativo{ background: linear-gradient(90deg, var(--nude), #B87C50); }
+
+  .card-body { padding: 20px 22px 22px; }
+
+  .card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    gap: 10px;
+  }
+
+  .card-date-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: var(--rose-pale);
+    border-radius: 10px;
+    padding: 8px 12px;
+    min-width: 46px;
+    flex-shrink: 0;
+  }
+  .card-day {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--rose);
+    line-height: 1;
+  }
+  .card-weekday {
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--mid);
+    margin-top: 3px;
+  }
+
+  .card-meta { flex: 1; }
+  .card-format-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+    flex-wrap: wrap;
+  }
+  .badge {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 20px;
+  }
+  .badge-static  { background: #EDE8F5; color: var(--plum); }
+  .badge-carousel{ background: #FDE8EE; color: var(--rose); }
+  .badge-venda   { background: #FDE8EE; color: var(--rose); }
+  .badge-engaj   { background: #EDE8F5; color: var(--plum); }
+  .badge-date    { background: #FEF5E0; color: #8B6500; }
+  .badge-educ    { background: #F5EDE8; color: var(--nude); }
+
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.3;
+    margin-bottom: 10px;
+  }
+
+  .card-desc {
+    font-size: 13px;
+    color: var(--mid);
+    line-height: 1.6;
+    margin-bottom: 14px;
+  }
+
+  .card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--mid);
+    background: var(--cream);
+    border: 1px solid #E8DDE4;
+    border-radius: 6px;
+    padding: 3px 8px;
+  }
+
+  .card-cta {
+    background: var(--rose-pale);
+    border-left: 3px solid var(--rose);
+    border-radius: 0 8px 8px 0;
+    padding: 10px 12px;
+    font-size: 12px;
+    color: var(--plum);
+    font-weight: 500;
+    line-height: 1.4;
+  }
+  .card-cta strong { color: var(--rose); }
+
+  /* ── DIVIDER ── */
+  .week-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #E8DDE4 20%, #E8DDE4 80%, transparent);
+    margin: 44px 0 0;
+  }
+
+  /* ── TIPS BOX ── */
+  .tips-box {
+    background: var(--plum);
+    border-radius: 20px;
+    padding: 32px 36px;
+    margin-top: 48px;
+    position: relative;
+    overflow: hidden;
+  }
+  .tips-box::before {
+    content: '✦';
+    position: absolute;
+    right: 30px; top: 20px;
+    font-size: 80px;
+    color: rgba(255,255,255,.05);
+    line-height: 1;
+  }
+  .tips-box h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: var(--white);
+    margin-bottom: 20px;
+  }
+  .tips-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 14px;
+  }
+  .tip-item {
+    background: rgba(255,255,255,.08);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .tip-item p {
+    font-size: 13px;
+    color: rgba(255,255,255,.8);
+    line-height: 1.5;
+  }
+  .tip-item span {
+    font-size: 18px;
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  @media (max-width: 600px) {
+    header { padding: 32px 20px 28px; }
+    .legend { padding: 16px 20px; }
+    .container { padding: 28px 14px 48px; }
+    .stats { flex-wrap: wrap; }
+    .stat { min-width: 50%; }
+    .tips-box { padding: 24px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <p class="header-tag">Calendário Editorial · Instagram</p>
+  <h1>Loja de <span>Maquiagens</span><br>Atacado & Varejo</h1>
+  <p class="header-sub">Interior do Ceará · Abril 2026 · 3 posts/semana</p>
+</header>
+
+<div class="stats">
+  <div class="stat">
+    <div class="stat-num">12</div>
+    <div class="stat-label">Posts no mês</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">7</div>
+    <div class="stat-label">Carrosséis</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">5</div>
+    <div class="stat-label">Estáticos</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">R$15–25</div>
+    <div class="stat-label">Faixa de Preço</div>
+  </div>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><span class="dot" style="background:var(--rose)"></span> Venda direta</div>
+  <div class="legend-item"><span class="dot" style="background:var(--plum-light)"></span> Engajamento</div>
+  <div class="legend-item"><span class="dot" style="background:var(--gold)"></span> Data especial</div>
+  <div class="legend-item"><span class="dot" style="background:var(--nude)"></span> Educativo / Dica</div>
+  <div class="legend-item"><span class="dot" style="background:#555"></span>📎 Estático &nbsp; 🎠 Carrossel</div>
+</div>
+
+<div class="container">
+
+  <!-- SEMANA 1 -->
+  <div class="week-block">
+    <p class="week-label">Semana 1 — 9 a 12 de Abril</p>
+    <div class="posts-row">
+
+      <div class="card">
+        <div class="card-accent accent-venda"></div>
+        <div class="card-body">
+          <div class="card-header">
+            <div class="card-date-box">
+              <span class="card-day">09</span>
+              <span class="card-weekday">Qui</span>
+            </div>
+            <div class="card-meta">
+              <div class="card-format-row">
+                <span class="badge badge-carousel">🎠 Carrossel</span>
+                <span class="badge badge-venda">Venda</span>
+              </div>
+            </div>
+          </div>
+          <p class="card-title">5 produtos por R$15 que valem muito mais</p>
+          <p class="card-desc">Apresente 5 itens com foto individual, nome, benefício curto e preço em destaque. Slide final com CTA para compra ou visita à loja.</p>
+          <div class="card-tags">
+            <span class="tag">#maquiagem</span>
+            <span class="tag">#barato</span>
+            <span class="tag">#atacado</span>
+            <span class="tag">#ceara</span>
+          </div>
+          <div class="card-cta"><strong>CTA:</strong> "Vem buscar o seu! Temos no atacado e no varejo 🛍️"</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-accent accent-engaj"></div>
+        <div class="card-body">
+          <div class="card-header">
+            <div class="card-date-box">
+              <span class="card-day">11</span>
+              <span class="card-weekday">Sáb</span>
+            </div>
+            <div class="card-meta">
+              <div class="card-format-row">
+                <span class="badge badge-static">📎 Estático</span>
+                <span class="badge badge-engaj">Engajamento</span>
+              </div>
+            </div>
+          </div>
+          <p class="card-title">Qual batom você é? 💄</p>
+          <p class="card-desc">Imagem divertida com 4 opções de batom (nude, vermelho, rosa, borgonha). Pergunta na legenda + peça para marcar uma amiga que combina com cada cor.</p>
+          <div class="card-tags">
+            <span class="tag">#batom</span>
+            <span class="tag">#quiz</span>
+            <span class="tag">#maquiagem</span>
+          </div>
+          <div class="card-cta"><strong>CTA:</strong> "Marca aquela amiga que vive no batom vermelho 😂👇"</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="week-divider"></div>
+
+  <!-- SEMANA 2 -->
+  <div class="week-block" style="margin-top:44px">
+    <p class="week-label">Semana 2 — 14 a 17 de Abril</p>
+    <div class="posts-row">
+
+      <div class="card">
+        <div class="card-accent accent-date"></div>
+        <div class="card-body">
+          <div class="card-header">
+            <div class="card-date-box" style="background:#FEF5E0">
+              <span class="card-day" style="color:var(--gold)">14</span>
+              <span class="card-weekday">Seg</span>
+            </div>
+            <div class="card-meta">
+              <div class="card-format-row">
+                <span class="badge badge-carousel">🎠 Carrossel</span>
+                <span class="badge badge-date">Páscoa</span>
+              </div>
+            </div>
+          </div>
+          <p class="card-title">Make de Páscoa: looks temáticos por R$25</p>
+          <p class="card-desc">Carrossel mostrando 3 looks inspirados em Páscoa (tons terrosos, nude + glitter, rosa + lilás). Cada slide com lista de produtos usados e o preço total do look.</p>
+          <div class="card-tags">
+            <span class="tag">#pascoa2026</span>
+            <span class="tag">#lookdopascoa</span>
+            <span class="tag">#maquiagem25</span>
+          </div>
+          <div class="card-cta"><strong>CTA:</strong> "Arrasar na Páscoa custa menos do que o ovo de chocolate 🐣💄"</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-accent accent-educativo"></div>
+        <div class="card-body">
+          <div class="card-header">
+            <div class="card-date-box" style="background:#F5EDE8">
+              <span class="card-day" style="color:var(--nude)">16</span>
+              <span class="card-weekday">Qua</span>
+            </div>
+            <div class="card-meta">
+              <div class="card-format-row">
+                <span class="badge badge-carousel">🎠 Carrossel</span>
+                <span class="badge badge-educ">Dica</span>
+              </div>
+            </div>
+          </div>
+          <p class="card-title">3 erros que fazem a maquiagem durar menos no calor</p>
+          <p class="card-desc">Carrossel educativo: cada slide traz 1 erro comum + a solução certa. Último slide apresenta o fixador/primer disponível na loja por R$15.</p>
+          <div class="card-tags">
+            <span class="tag">#dicademake</span>
+            <span class="tag">#calordoceara</span>
+            <span class="tag">#makepelocalor</span>
+          </div>
+          <div class="card-cta"><strong>CTA:</strong> "Salva esse post! Chama a gente pra saber quais temos aqui 📲"</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-accent accent-venda"></div>
+        <div class="card-body">
+          <div class="card-header">
+            <div class="card-date-box">
+              <span class="card-day">17</span>
+              <span class="card-weekday">Sex</span>
+            </div>
+            <div class="card-meta">
+              <div class="card-format-row">
+                <span class="badge badge-static">📎 Estático</span>
+                <span class="badge badge-venda">Venda</span>
+              </div>
+            </div>
+          </div>
+          <p class="card-title">Kit Páscoa: presento ela com beleza 🐣</p>
+          <p class="card-desc">Layout de vitrine com foto de 3–4 produtos montando um "kit presente" informal: batom + blush + base. Destaque para o preço total em torno de R$45–60 (atacado).</p>
+          <div class="card-tags">
+            <span class="tag">#kitpascoa</span>
+            <span class="tag">#presentepascoa</span>
+            <span class="tag">#atacado</span>
+          </div>
+          <div class="card-cta"><strong>CTA:</strong> "Montar o kit ou comprar pelo atacado? Chama no direct! ✨"</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="week-divider"></div>
+
+  <!-- SEMANA 3 -->
+  <div class="week-block" style="margin-top:44px">
+    <p class="week-label">Semana 3 — 21 a 25 de Abril</p>
+    <div class="posts-row">
+
+      <div class="card">
+        <div class="card-accent accent-engaj"></div>
+        <div class="card-body">
+          <div class="card-header">
+            <div class="card-date-box" style="background:#EDE8F5">
+              <span class="card-day" style="color:var(--plum)">22</span>
+              <span class="card-weekday">Qua</span>
+            </div>
+            <div class="card-meta">
+              <div class="card-format-row">
+                <span class="badge badge-static">📎 Estático</span>
+                <span class="badge badge-engaj">Engajamento</span>
+              </div>
+            </div>
+          </div>
+          <p class="card-title">Você prefere: olho marcado ou boca marcada? 👁️💋</p>
+          <p class="card-desc">Arte clean com dois lados — delineado/sombra vs batom vibrante. Enquete nos Stories complementa o post. Legenda convida a comentar.</p>
+          <div class="card-tags">
+            <span class="tag">#maketips</span>
+            <span class="tag">#voceescolhe</span>
+            <span class="tag">#maquiagem</span>
+          </div>
+          <div class="card-cta"><strong>CTA:</strong> "Comenta aqui embaixo time olho ou time boca! 👇"</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-accent accent-venda"></div>
+        <div class="card-body">
+          <div class="card-header">
+            <div class="card-date-box">
+              <span class="card-day">24</span>
+              <span class="card-weekday">Sex</span>
+            </div>
+            <div class="card-meta">
+              <div class="card-format-row">
+                <span class="badge badge-carousel">🎠 Carrossel</span>
+                <span class="badge badge-venda">Venda</span>
+              </div>
+            </div>
+          </div>
+          <p class="card-title">Tudo a R$20: nossa prateleira mais vendida</p>
+          <p class="card-desc">Slide 1 é chamada de impacto ("Tudo isso por R$20?"). Slides seguintes mostram cada produto com nome + benefício principal. Slide final com endereço e horário da loja.</p>
+          <div class="card-tags">
+            <span class="tag">#r20</span>
+            <span class="tag">#maisvendidos</span>
+            <span class="tag">#varejoemake</span>
+          </div>
+          <div class="card-cta"><strong>CTA:</strong> "Passa na loja ou pede pelo direct. Entregamos na região! 🚗"</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-accent accent-educativo"></div>
+        <div class="card-body">
+          <div class="card-header">
+            <div class="card-date-box" style="background:#F5EDE8">
+              <span class="card-day" style="color:var(--nude)">25</span>
+              <span class="card-weekday">Sáb</span>
+            </div>
+            <div class="card-meta">
+              <div class="card-format-row">
+                <span class="badge badge-static">📎 Estático</span>
+                <span class="badge badge-educ">Dica</span>
+              </div>
+            </div>
+          </div>
+          <p class="card-title">Como escolher o tom certo de base sem teste de pele</p>
+          <p class="card-desc">Infográfico com 3 dicas visuais (tom do pescoço, luz natural, subtom quente/frio). Arte educativa com paleta de tons. Reforça autoridade da loja.</p>
+          <div class="card-tags">
+            <span class="tag">#base</span>
+            <span class="tag">#tomcerto</span>
+            <span class="tag">#dicademaquiagem</span>
+          </div>
+          <div class="card-cta"><strong>CTA:</strong> "Na nossa loja te ajudamos a achar o seu! Vem nos visitar 🤍"</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="week-divider"></div>
+
+  <!-- SEMANA 4 -->
+  <div class="week-block" style="margin-top:44px">
+    <p class="week-label">Semana 4 — 28 a 30 de Abril</p>
+    <div class="posts-row">
+
+      <div class="card">
+        <div class="card-accent accent-engaj"></div>
+        <div class="card-body">
+          <div class="card-header">
+            <div class="card-date-box" style="background:#EDE8F5">
+              <span class="card-day" style="color:var(--plum)">28</span>
+              <span class="card-weekday">Seg</span>
+            </div>
+            <div class="card-meta">
+              <div class="card-format-row">
+                <span class="badge badge-carousel">🎠 Carrossel</span>
+                <span class="badge badge-engaj">Engajamento</span>
+              </div>
+            </div>
+          </div>
+          <p class="card-title">Antes e depois: make do dia a dia vs make de festa</p>
+          <p class="card-desc">Carrossel com 2 looks contrastantes usando apenas produtos da loja. Slide 1 = look básico (dia). Slide 3 = versão festa (noite). Slide final com lista de produtos e preços.</p>
+          <div class="card-tags">
+            <span class="tag">#antesedepois</span>
+            <span class="tag">#lookenoite</span>
+            <span class="tag">#maquiagembarata</span>
+          </div>
+          <div class="card-cta"><strong>CTA:</strong> "Qual look você usaria? Comenta 1 pro dia ou 2 pra festa! 👇"</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-accent accent-venda"></div>
+        <div class="card-body">
+          <div class="card-header">
+            <div class="card-date-box">
+              <span class="card-day">29</span>
+              <span class="card-weekday">Qua</span>
+            </div>
+            <div class="card-meta">
+              <div class="card-format-row">
+                <span class="badge badge-carousel">🎠 Carrossel</span>
+                <span class="badge badge-venda">Venda</span>
+              </div>
+            </div>
+          </div>
+          <p class="card-title">Revenda conosco: como funciona o nosso atacado 💼</p>
+          <p class="card-desc">Carrossel explicando as vantagens do atacado: preço, variedade, prazo. Slides com fotos dos produtos. Slide final com tabela de preços (R$15 / R$20 / R$25) e contato para pedidos.</p>
+          <div class="card-tags">
+            <span class="tag">#atacado</span>
+            <span class="tag">#revenda</span>
+            <span class="tag">#empreendedora</span>
+            <span class="tag">#ceara</span>
+          </div>
+          <div class="card-cta"><strong>CTA:</strong> "Quer revender? Chama no WhatsApp e peça sua tabela de preços 📲"</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-accent accent-engaj"></div>
+        <div class="card-body">
+          <div class="card-header">
+            <div class="card-date-box" style="background:#EDE8F5">
+              <span class="card-day" style="color:var(--plum)">30</span>
+              <span class="card-weekday">Qui</span>
+            </div>
+            <div class="card-meta">
+              <div class="card-format-row">
+                <span class="badge badge-static">📎 Estático</span>
+                <span class="badge badge-engaj">Engajamento</span>
+              </div>
+            </div>
+          </div>
+          <p class="card-title">Qual produto você quer ver aqui em maio? 🗳️</p>
+          <p class="card-desc">Arte de votação com 4 categorias de produto (paleta de sombra, gloss, corretivo, blush). Complementar com enquete nos Stories. Gera expectativa para o próximo mês.</p>
+          <div class="card-tags">
+            <span class="tag">#novidades</span>
+            <span class="tag">#votenossostocks</span>
+            <span class="tag">#makelovers</span>
+          </div>
+          <div class="card-cta"><strong>CTA:</strong> "Comenta aqui o que você quer ver chegando em maio! ✨"</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- TIPS BOX -->
+  <div class="tips-box">
+    <h2>✦ Boas práticas para esses posts</h2>
+    <div class="tips-grid">
+      <div class="tip-item">
+        <span>🕐</span>
+        <p><strong style="color:var(--rose-light)">Horário de publicação</strong><br>Prefira 19h–21h (dias de semana) e 10h–12h (sábado). Evite madrugada.</p>
+      </div>
+      <div class="tip-item">
+        <span>📸</span>
+        <p><strong style="color:var(--rose-light)">Fotos dos produtos</strong><br>Fundo branco ou de madeira clara. Luz natural lateral. Mostrar embalagem + textura sempre que possível.</p>
+      </div>
+      <div class="tip-item">
+        <span>💬</span>
+        <p><strong style="color:var(--rose-light)">Legenda</strong><br>Máx. 3 linhas visíveis antes do "ver mais". Emoji no início para chamar atenção. CTA sempre no final.</p>
+      </div>
+      <div class="tip-item">
+        <span>#️⃣</span>
+        <p><strong style="color:var(--rose-light)">Hashtags</strong><br>Use de 5 a 10. Misture: gerais (#maquiagem), de nicho (#atacadodemake) e locais (#maquiagemce).</p>
+      </div>
+      <div class="tip-item">
+        <span>🎠</span>
+        <p><strong style="color:var(--rose-light)">Carrosséis</strong><br>Slide 1 precisa parar o scroll. Use frase de impacto ou número ("5 produtos…"). Mín. 4 slides.</p>
+      </div>
+      <div class="tip-item">
+        <span>📲</span>
+        <p><strong style="color:var(--rose-light)">Stories complementares</strong><br>Todo post de engajamento vira enquete nos Stories no mesmo dia. Dobra o alcance.</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
